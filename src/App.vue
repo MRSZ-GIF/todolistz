@@ -1,6 +1,10 @@
 <script setup>
 import { ref, computed } from 'vue'
 import Xinzeng from './components/Xinzeng.vue'
+import Login from './components/login.vue'
+
+const isLoggedIn = ref(false)
+const userInfo = ref({ username: '' })
 
 const view = ref('list')
 
@@ -77,12 +81,24 @@ const handleAddTodo = (newTodo) => {
   todos.value.unshift(newTodo)
   view.value = 'list'
 }
+
+const handleLoginSuccess = (info) => {
+  userInfo.value = info
+  isLoggedIn.value = true
+}
+
+const handleLogout = () => {
+  isLoggedIn.value = false
+  userInfo.value = { username: '' }
+  view.value = 'list'
+}
 </script>
 
 <template>
-  <Xinzeng v-if="view === 'add'" @add="handleAddTodo" />
+  <Login v-if="!isLoggedIn" @login-success="handleLoginSuccess" />
 
   <template v-else>
+  <Xinzeng v-if="view === 'add'" @add="handleAddTodo" />
     <div class="page">
       <div class="bg-blob blob-1"></div>
       <div class="bg-blob blob-2"></div>
@@ -105,6 +121,17 @@ const handleAddTodo = (newTodo) => {
             <div class="header-date">
               <span class="date-icon">📅</span>
               <span>2026年12月17日 · 星期四</span>
+            </div>
+            <div class="user-profile">
+              <div class="user-avatar">
+                {{ userInfo.username.charAt(0).toUpperCase() || 'U' }}
+              </div>
+              <span class="user-name">{{ userInfo.username }}</span>
+              <button class="logout-btn" @click="handleLogout" title="退出登录">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                </svg>
+              </button>
             </div>
           </div>
         </header>
@@ -751,6 +778,60 @@ const handleAddTodo = (newTodo) => {
   font-weight: 700;
   flex-shrink: 0;
 }
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  transition: box-shadow 0.2s;
+}
+.user-profile:hover {
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+}
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.logout-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  color: #9ca3af;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.logout-btn:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+.logout-btn svg { width: 16px; height: 16px; }
 
 @media (max-width: 900px) {
   .stats-cards {
