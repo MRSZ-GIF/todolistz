@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
-import Xinzen from './components/xinzen.vue'
+import Xinzeng from './components/Xinzeng.vue'
 
 const view = ref('list')
 
