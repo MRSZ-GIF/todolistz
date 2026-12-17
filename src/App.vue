@@ -1,12 +1,16 @@
 <script setup>
 import { ref, computed } from 'vue'
 import Xinzeng from './components/Xinzeng.vue'
+feature/updates
+import EditTask from './components/EditTask.vue'
 import Login from './components/login.vue'
 
 const isLoggedIn = ref(false)
 const userInfo = ref({ username: '' })
+main
 
 const view = ref('list')
+const editingTodo = ref(null)
 
 const todos = ref([
   { id: 1, text: '完成项目设计文档', priority: 'high', category: '工作', done: true, date: '今天' },
@@ -82,6 +86,23 @@ const handleAddTodo = (newTodo) => {
   view.value = 'list'
 }
 
+feature/updates
+const handleEditTodo = (todo) => {
+  editingTodo.value = todo
+  view.value = 'edit'
+}
+
+const handleUpdateTodo = (updatedTodo) => {
+  const index = todos.value.findIndex(t => t.id === updatedTodo.id)
+  if (index > -1) {
+    todos.value[index] = updatedTodo
+  }
+  editingTodo.value = null
+  view.value = 'list'
+}
+
+const handleCancelEdit = () => {
+  editingTodo.value = null
 const handleLoginSuccess = (info) => {
   userInfo.value = info
   isLoggedIn.value = true
@@ -90,12 +111,20 @@ const handleLoginSuccess = (info) => {
 const handleLogout = () => {
   isLoggedIn.value = false
   userInfo.value = { username: '' }
+main
   view.value = 'list'
 }
 </script>
 
 <template>
   <Login v-if="!isLoggedIn" @login-success="handleLoginSuccess" />
+
+  <EditTask
+    v-else-if="view === 'edit' && editingTodo"
+    :todo="editingTodo"
+    @update="handleUpdateTodo"
+    @cancel="handleCancelEdit"
+  />
 
   <template v-else>
   <Xinzeng v-if="view === 'add'" @add="handleAddTodo" />
@@ -221,11 +250,19 @@ const handleLogout = () => {
                     <span class="todo-date">🕐 {{ todo.date }}</span>
                   </div>
                 </div>
-                <button class="delete-btn" @click="deleteTodo(todo.id)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" />
-                  </svg>
-                </button>
+                <div class="item-actions">
+                  <button class="edit-btn" @click="handleEditTodo(todo)" title="编辑">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                  </button>
+                  <button class="delete-btn" @click="deleteTodo(todo.id)" title="删除">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -618,6 +655,12 @@ const handleLogout = () => {
 .category-name { font-weight: 500; }
 .todo-date { margin-left: auto; color: #9ca3af; }
 
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.edit-btn,
 .delete-btn {
   width: 32px;
   height: 32px;
@@ -632,11 +675,18 @@ const handleLogout = () => {
   transition: all 0.2s;
   font-family: inherit;
 }
+.edit-btn svg,
+.delete-btn svg { width: 16px; height: 16px; }
+.edit-btn:hover {
+  background: #e0e7ff;
+  color: #6366f1;
+  transform: scale(1.05);
+}
 .delete-btn:hover {
   background: #fee2e2;
   color: #dc2626;
+  transform: scale(1.05);
 }
-.delete-btn svg { width: 16px; height: 16px; }
 
 .empty-state {
   display: flex;
