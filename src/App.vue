@@ -80,7 +80,7 @@ const handleAddTodo = (newTodo) => {
 </script>
 
 <template>
-  <Xinzen v-if="view === 'add'" @add="handleAddTodo" />
+  <Xinzeng v-if="view === 'add'" @add="handleAddTodo" />
 
   <template v-else>
     <div class="page">
