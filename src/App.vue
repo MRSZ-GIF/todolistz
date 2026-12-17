@@ -1,5 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue'
+import Xinzen from './components/xinzen.vue'
+
+const view = ref('list')
 
 const todos = ref([
   { id: 1, text: '完成项目设计文档', priority: 'high', category: '工作', done: true, date: '今天' },
@@ -59,173 +62,208 @@ const categoryStats = computed(() => {
     percent: Math.round((data.done / data.total) * 100),
   }))
 })
+
+const toggleTodo = (id) => {
+  const todo = todos.value.find(t => t.id === id)
+  if (todo) todo.done = !todo.done
+}
+
+const deleteTodo = (id) => {
+  const index = todos.value.findIndex(t => t.id === id)
+  if (index > -1) todos.value.splice(index, 1)
+}
+
+const handleAddTodo = (newTodo) => {
+  todos.value.unshift(newTodo)
+  view.value = 'list'
+}
 </script>
 
 <template>
-  <div class="page">
-    <div class="bg-blob blob-1"></div>
-    <div class="bg-blob blob-2"></div>
-    <div class="bg-blob blob-3"></div>
+  <Xinzen v-if="view === 'add'" @add="handleAddTodo" />
 
-    <div class="container">
-      <header class="header">
-        <div class="header-left">
-          <div class="logo">🎯</div>
-          <div>
-            <h1>任务清单</h1>
-            <p class="subtitle">高效管理你的每一天</p>
-          </div>
-        </div>
-        <div class="header-date">
-          <span class="date-icon">📅</span>
-          <span>2026年12月16日 · 星期三</span>
-        </div>
-      </header>
+  <template v-else>
+    <div class="page">
+      <div class="bg-blob blob-1"></div>
+      <div class="bg-blob blob-2"></div>
+      <div class="bg-blob blob-3"></div>
 
-      <section class="stats-cards">
-        <div class="stat-card stat-primary">
-          <div class="stat-icon">📊</div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.percent }}%</div>
-            <div class="stat-label">完成进度</div>
+      <div class="container">
+        <header class="header">
+          <div class="header-left">
+            <div class="logo">🎯</div>
+            <div>
+              <h1>任务清单</h1>
+              <p class="subtitle">高效管理你的每一天</p>
+            </div>
           </div>
-          <div class="progress-ring">
-            <svg viewBox="0 0 36 36" class="circular-chart">
-              <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-              <path
-                class="circle"
-                :stroke-dasharray="`${stats.percent}, 100`"
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-            </svg>
+          <div class="header-actions">
+            <button class="btn-add" @click="view = 'add'">
+              <span class="add-icon">＋</span>
+              新增任务
+            </button>
+            <div class="header-date">
+              <span class="date-icon">📅</span>
+              <span>2026年12月17日 · 星期四</span>
+            </div>
           </div>
-        </div>
+        </header>
 
-        <div class="stat-card">
-          <div class="stat-icon stat-active">⏳</div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.active }}</div>
-            <div class="stat-label">进行中</div>
+        <section class="stats-cards">
+          <div class="stat-card stat-primary">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.percent }}%</div>
+              <div class="stat-label">完成进度</div>
+            </div>
+            <div class="progress-ring">
+              <svg viewBox="0 0 36 36" class="circular-chart">
+                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path
+                  class="circle"
+                  :stroke-dasharray="`${stats.percent}, 100`"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+              </svg>
+            </div>
           </div>
-        </div>
 
-        <div class="stat-card">
-          <div class="stat-icon stat-done">✨</div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.done }}</div>
-            <div class="stat-label">已完成</div>
+          <div class="stat-card">
+            <div class="stat-icon stat-active">⏳</div>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.active }}</div>
+              <div class="stat-label">进行中</div>
+            </div>
           </div>
-        </div>
 
-        <div class="stat-card">
-          <div class="stat-icon stat-total">📌</div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.total }}</div>
-            <div class="stat-label">全部任务</div>
+          <div class="stat-card">
+            <div class="stat-icon stat-done">✨</div>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.done }}</div>
+              <div class="stat-label">已完成</div>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <section class="main-grid">
-        <div class="todo-panel panel">
-          <div class="panel-header">
-            <h2>我的任务</h2>
-            <div class="filters">
-              <button
-                v-for="f in filters"
-                :key="f.key"
-                class="filter-btn"
-                :class="{ active: filter === f.key }"
-                @click="filter = f.key"
+          <div class="stat-card">
+            <div class="stat-icon stat-total">📌</div>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.total }}</div>
+              <div class="stat-label">全部任务</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="main-grid">
+          <div class="todo-panel panel">
+            <div class="panel-header">
+              <h2>我的任务</h2>
+              <div class="filters">
+                <button
+                  v-for="f in filters"
+                  :key="f.key"
+                  class="filter-btn"
+                  :class="{ active: filter === f.key }"
+                  @click="filter = f.key"
+                >
+                  <span>{{ f.icon }}</span>
+                  <span>{{ f.label }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="todo-list" v-if="filteredTodos.length">
+              <div
+                v-for="todo in filteredTodos"
+                :key="todo.id"
+                class="todo-item"
+                :class="{ done: todo.done }"
               >
-                <span>{{ f.icon }}</span>
-                <span>{{ f.label }}</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="todo-list">
-            <div
-              v-for="todo in filteredTodos"
-              :key="todo.id"
-              class="todo-item"
-              :class="{ done: todo.done }"
-            >
-              <div class="checkbox" :class="{ checked: todo.done }">
-                <svg v-if="todo.done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </div>
-              <div class="todo-content">
-                <div class="todo-text">{{ todo.text }}</div>
-                <div class="todo-meta">
-                  <span class="tag" :class="priorityMap[todo.priority].class">
-                    {{ priorityMap[todo.priority].label }}优先
-                  </span>
-                  <span class="category-dot" :style="{ background: categoryColors[todo.category] }"></span>
-                  <span class="category-name">{{ todo.category }}</span>
-                  <span class="todo-date">🕐 {{ todo.date }}</span>
+                <div class="checkbox" :class="{ checked: todo.done }" @click="toggleTodo(todo.id)">
+                  <svg v-if="todo.done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
                 </div>
-              </div>
-              <button class="delete-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="side-panel">
-          <div class="panel category-panel">
-            <div class="panel-header">
-              <h2>分类统计</h2>
-            </div>
-            <div class="category-list">
-              <div v-for="cat in categoryStats" :key="cat.name" class="category-item">
-                <div class="category-head">
-                  <span class="category-icon" :style="{ background: categoryColors[cat.name] + '20', color: categoryColors[cat.name] }">
-                    {{ cat.name === '工作' ? '💼' : cat.name === '学习' ? '📚' : '🏠' }}
-                  </span>
-                  <div class="category-detail">
-                    <div class="category-title">{{ cat.name }}</div>
-                    <div class="category-count">{{ cat.done }}/{{ cat.total }} 已完成</div>
+                <div class="todo-content">
+                  <div class="todo-text">{{ todo.text }}</div>
+                  <div class="todo-meta">
+                    <span class="tag" :class="priorityMap[todo.priority].class">
+                      {{ priorityMap[todo.priority].label }}优先
+                    </span>
+                    <span class="category-dot" :style="{ background: categoryColors[todo.category] }"></span>
+                    <span class="category-name">{{ todo.category }}</span>
+                    <span class="todo-date">🕐 {{ todo.date }}</span>
                   </div>
-                  <div class="category-percent">{{ cat.percent }}%</div>
                 </div>
-                <div class="mini-progress">
-                  <div class="mini-bar" :style="{ width: cat.percent + '%', background: categoryColors[cat.name] }"></div>
-                </div>
+                <button class="delete-btn" @click="deleteTodo(todo.id)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" />
+                  </svg>
+                </button>
               </div>
+            </div>
+
+            <div class="empty-state" v-else>
+              <div class="empty-icon">🌿</div>
+              <div class="empty-title">暂无任务</div>
+              <div class="empty-desc">点击上方"新增任务"按钮，开始你的高效一天吧！</div>
+              <button class="btn-add-empty" @click="view = 'add'">
+                <span>✨</span>
+                立即添加
+              </button>
             </div>
           </div>
 
-          <div class="panel tips-panel">
-            <div class="panel-header">
-              <h2>💡 今日小贴士</h2>
+          <div class="side-panel">
+            <div class="panel category-panel">
+              <div class="panel-header">
+                <h2>分类统计</h2>
+              </div>
+              <div class="category-list">
+                <div v-for="cat in categoryStats" :key="cat.name" class="category-item">
+                  <div class="category-head">
+                    <span class="category-icon" :style="{ background: categoryColors[cat.name] + '20', color: categoryColors[cat.name] }">
+                      {{ cat.name === '工作' ? '💼' : cat.name === '学习' ? '📚' : '🏠' }}
+                    </span>
+                    <div class="category-detail">
+                      <div class="category-title">{{ cat.name }}</div>
+                      <div class="category-count">{{ cat.done }}/{{ cat.total }} 已完成</div>
+                    </div>
+                    <div class="category-percent">{{ cat.percent }}%</div>
+                  </div>
+                  <div class="mini-progress">
+                    <div class="mini-bar" :style="{ width: cat.percent + '%', background: categoryColors[cat.name] }"></div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="tips-content">
-              <p>把大任务拆分成小步骤，每完成一步都会给你带来成就感。</p>
-              <div class="tips-checklist">
-                <div class="tips-item">
-                  <span class="tips-num">1</span>
-                  <span>每天开始前规划 3 个最重要的任务</span>
-                </div>
-                <div class="tips-item">
-                  <span class="tips-num">2</span>
-                  <span>专注模式：25分钟工作 + 5分钟休息</span>
-                </div>
-                <div class="tips-item">
-                  <span class="tips-num">3</span>
-                  <span>完成后给自己一个小小的奖励 🎉</span>
+
+            <div class="panel tips-panel">
+              <div class="panel-header">
+                <h2>💡 今日小贴士</h2>
+              </div>
+              <div class="tips-content">
+                <p>把大任务拆分成小步骤，每完成一步都会给你带来成就感。</p>
+                <div class="tips-checklist">
+                  <div class="tips-item">
+                    <span class="tips-num">1</span>
+                    <span>每天开始前规划 3 个最重要的任务</span>
+                  </div>
+                  <div class="tips-item">
+                    <span class="tips-num">2</span>
+                    <span>专注模式：25分钟工作 + 5分钟休息</span>
+                  </div>
+                  <div class="tips-item">
+                    <span class="tips-num">3</span>
+                    <span>完成后给自己一个小小的奖励 🎉</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
-  </div>
+  </template>
 </template>
 
 <style scoped>
@@ -261,6 +299,8 @@ const categoryStats = computed(() => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 .header-left {
   display: flex;
@@ -290,6 +330,12 @@ const categoryStats = computed(() => {
   color: #6b7280;
   margin: 4px 0 0;
 }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 .header-date {
   display: flex;
   align-items: center;
@@ -304,6 +350,31 @@ const categoryStats = computed(() => {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 .date-icon { font-size: 16px; }
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.btn-add:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
+}
+.add-icon {
+  font-size: 18px;
+  font-weight: 700;
+}
 
 .stats-cards {
   display: grid;
@@ -434,6 +505,7 @@ const categoryStats = computed(() => {
   color: #6b7280;
   cursor: pointer;
   transition: all 0.2s;
+  font-family: inherit;
 }
 .filter-btn:hover { color: #1f2937; }
 .filter-btn.active {
@@ -531,12 +603,57 @@ const categoryStats = computed(() => {
   align-items: center;
   justify-content: center;
   transition: all 0.2s;
+  font-family: inherit;
 }
 .delete-btn:hover {
   background: #fee2e2;
   color: #dc2626;
 }
 .delete-btn svg { width: 16px; height: 16px; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+}
+.empty-icon {
+  font-size: 56px;
+  margin-bottom: 16px;
+}
+.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+}
+.empty-desc {
+  font-size: 14px;
+  color: #9ca3af;
+  margin-bottom: 24px;
+}
+.btn-add-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.btn-add-empty:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
+}
 
 .side-panel {
   display: flex;
@@ -642,11 +759,6 @@ const categoryStats = computed(() => {
   .main-grid {
     grid-template-columns: 1fr;
   }
-  .header {
-    flex-direction: column;
-    gap: 16px;
-    align-items: flex-start;
-  }
 }
 
 @media (max-width: 500px) {
@@ -654,5 +766,9 @@ const categoryStats = computed(() => {
     grid-template-columns: 1fr;
   }
   .filter-btn span:last-child { display: none; }
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 </style>
